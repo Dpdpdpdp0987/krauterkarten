@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kräuterkarten – Deutsche Hausapotheke</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap');
+
+    :root {
+      --green-deep: #2d5016;
+      --green-mid: #4a7c2f;
+      --green-light: #7db84a;
+      --green-pale: #d4eabc;
+      --cream: #faf7f0;
+      --warm-white: #fff9ef;
+      --brown: #6b4226;
+      --gold: #c8961e;
+      --text-dark: #2c2416;
+      --text-mid: #5a4a35;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--green-deep) 0%, var(--green-mid) 60%, var(--green-light) 100%);
+      padding: 40px 20px 50px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 5 Q35 15 30 25 Q25 15 30 5Z M15 20 Q25 22 25 32 Q17 26 15 20Z M45 20 Q55 26 47 32 Q47 22 45 20Z' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E") repeat;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      position: relative;
+      letter-spacing: 1px;
+    }
+    header h1 span { color: #b8e07a; }
+    header p {
+      color: rgba(255,255,255,0.85);
+      font-size: 1.1rem;
+      margin-top: 10px;
+      font-weight: 300;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      position: relative;
+    }
+    .header-deco { font-size: 2.5rem; margin-bottom: 8px; position: relative; }
+
+    .controls {
+      background: var(--warm-white);
+      border-bottom: 2px solid var(--green-pale);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .search-wrap { position: relative; }
+    .search-wrap input {
+      padding: 10px 16px 10px 40px;
+      border: 2px solid var(--green-pale);
+      border-radius: 25px;
+      font-size: 0.95rem;
+      width: 260px;
+      background: #fff;
+      color: var(--text-dark);
+      font-family: 'Lato', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .search-wrap input:focus {
+      border-color: var(--green-mid);
+      box-shadow: 0 0 0 3px rgba(74,124,47,0.15);
+    }
+    .search-icon {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem; pointer-events: none;
+    }
+    .filter-btn {
+      padding: 8px 18px;
+      border: 2px solid var(--green-pale);
+      background: #fff;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-family: 'Lato', sans-serif;
+      font-weight: 700;
+      color: var(--text-mid);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--green-mid);
+      border-color: var(--green-mid);
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 28px;
+      padding: 36px 24px 60px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.09);
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.15);
+    }
+    .card-image {
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-image::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.15));
+    }
+    .card-badge {
+      position: absolute;
+      top: 14px; right: 14px;
+      background: rgba(255,255,255,0.92);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      z-index: 1;
+    }
+    .card-body {
+      padding: 20px 22px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-latin { font-size: 0.8rem; color: #999; font-style: italic; margin-bottom: 4px; }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--green-deep);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tag {
+      background: var(--green-pale);
+      color: var(--green-deep);
+      border-radius: 12px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .card-desc { font-size: 0.92rem; color: var(--text-mid); line-height: 1.6; margin-bottom: 14px; }
+    .card-divider { border: none; border-top: 1px dashed var(--green-pale); margin: 14px 0; }
+    .card-section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .card-recipe {
+      background: var(--warm-white);
+      border-left: 3px solid var(--green-light);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+    .card-recipe strong { color: var(--green-deep); }
+    .card-uses { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+    .use-item {
+      display: flex; align-items: flex-start; gap: 7px;
+      font-size: 0.87rem; color: var(--text-mid);
+    }
+    .use-item::before {
+      content: '✦'; color: var(--green-mid); font-size: 0.7rem;
+      margin-top: 3px; flex-shrink: 0;
+    }
+    .card-caution {
+      background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px;
+      padding: 8px 12px; font-size: 0.8rem; color: #7a5c00;
+      margin-top: 12px; display: flex; gap: 7px;
+    }
+    .card-season { margin-top: 14px; font-size: 0.82rem; color: var(--text-mid); display: flex; align-items: center; gap: 6px; }
+
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(4px);
+      z-index: 500;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #fff; border-radius: 24px;
+      max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      transform: scale(0.92); transition: transform 0.3s;
+    }
+    .modal-overlay.open .modal { transform: scale(1); }
+    .modal-header { padding: 32px 32px 0; display: flex; align-items: flex-start; gap: 20px; }
+    .modal-emoji { font-size: 60px; line-height: 1; }
+    .modal-close {
+      margin-left: auto; background: var(--green-pale); border: none;
+      border-radius: 50%; width: 36px; height: 36px; font-size: 1.1rem;
+      cursor: pointer; color: var(--green-deep);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .modal-close:hover { background: var(--green-mid); color: #fff; }
+    .modal-body { padding: 20px 32px 32px; }
+    .modal-latin { font-style: italic; color: #999; margin-bottom: 4px; font-size: 0.9rem; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--green-deep); margin-bottom: 12px; }
+    .modal-section { margin-top: 22px; }
+    .modal-section h3 {
+      font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--green-deep);
+      border-bottom: 2px solid var(--green-pale); padding-bottom: 6px; margin-bottom: 12px;
+    }
+    .modal-recipe-box {
+      background: var(--warm-white); border: 1px solid var(--green-pale);
+      border-radius: 12px; padding: 16px 18px; margin-bottom: 12px;
+    }
+    .modal-recipe-box h4 {
+      font-size: 0.9rem; font-weight: 700; color: var(--brown);
+      margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .modal-recipe-box p, .modal-recipe-box li { font-size: 0.9rem; line-height: 1.7; color: var(--text-dark); }
+    .modal-recipe-box ol, .modal-recipe-box ul { padding-left: 18px; }
+    .modal-caution {
+      background: #fff8e1; border: 1px solid #ffe082; border-radius: 10px;
+      padding: 12px 16px; font-size: 0.87rem; color: #7a5c00; margin-top: 16px;
+    }
+
+    footer {
+      background: var(--green-deep); color: rgba(255,255,255,0.65);
+      text-align: center; padding: 28px 20px; font-size: 0.85rem;
+    }
+    footer strong { color: #b8e07a; }
+
+    .no-results { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-mid); }
+    .no-results span { font-size: 3rem; display: block; margin-bottom: 16px; }
+
+    @media (max-width: 500px) {
+      .grid { grid-template-columns: 1fr; padding: 20px 14px 40px; }
+      .modal-header, .modal-body { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-deco">🌿</div>
+  <h1>Kräuter<span>karten</span></h1>
+  <p>Deutsche Hausapotheke · Heilpflanzen-Guide</p>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Kraut suchen…" oninput="filterCards()">
+  </div>
+  <button class="filter-btn active" onclick="setFilter('all', this)">Alle</button>
+  <button class="filter-btn" onclick="setFilter('beruhigung', this)">😴 Beruhigung</button>
+  <button class="filter-btn" onclick="setFilter('verdauung', this)">🍃 Verdauung</button>
+  <button class="filter-btn" onclick="setFilter('erkaeltung', this)">🤧 Erkältung</button>
+  <button class="filter-btn" onclick="setFilter('wunden', this)">🩹 Wunden &amp; Haut</button>
+  <button class="filter-btn" onclick="setFilter('schmerz', this)">💊 Schmerz</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal"></div>
+</div>
+
+<footer>
+  <p>🌱 <strong>Kräuterkarten</strong> · Deutsche Hausapotheke · Naturheilkunde für Zuhause</p>
+  <p style="margin-top:6px;">⚠️ Diese Informationen ersetzen keinen Arztbesuch. Bei ernsthaften Beschwerden bitte einen Arzt aufsuchen.</p>
+</footer>
+
+<script>
+const herbs = [
+  {
+    id: 1, name: 'Kamille', latin: 'Matricaria chamomilla',
+    emoji: '🌼', gradientFrom: '#fff8dc', gradientTo: '#ffe566',
+    badge: 'Klassiker', badgeColor: '#c8961e',
+    categories: ['verdauung', 'wunden', 'beruhigung'],
+    tags: ['Entzündungshemmend', 'Beruhigend', 'Antiseptisch'],
+    desc: 'Die Kamille ist eine der bekanntesten Heilpflanzen Deutschlands. Ihr ätherisches Öl Chamazulen wirkt stark entzündungshemmend, krampflösend und wundheilungsfördernd.',
+    season: '🌸 Blütezeit: Mai – August',
+    harvest: 'Blütenköpfe bei vollem Aufblühen ernten, gut trocknen lassen.',
+    recipes: [
+      { title: '🍵 Kamillentee', steps: ['1 TL getrocknete Blüten in eine Tasse geben.', '150 ml kochendes Wasser darübergießen.', '5–10 Min. abgedeckt ziehen lassen.', 'Abseihen, pur oder mit Honig trinken.', '3 Tassen täglich bei Magenproblemen oder abends zur Beruhigung.'] },
+      { title: '🌬️ Kamillendampfbad', steps: ['2 Handvoll Blüten in eine Schüssel.', 'Mit 1 Liter kochendem Wasser übergießen.', 'Kopf über Schüssel, Handtuch überlegen.', '10–15 Min. inhalieren (Augen schließen!).', 'Danach Gesicht nicht sofort der Kälte aussetzen.'] },
+      { title: '🧪 Kamillenöl', steps: ['Getrocknete Blüten in Glas füllen (ca. ¾ voll).', 'Mit Olivenöl oder Mandelöl bedecken.', 'Glas verschließen, 4 Wochen sonnig stehen lassen.', 'Täglich schütteln, dann abseihen.', 'Für gereizte, entzündete Haut auftragen.'] }
+    ],
+    uses: ['Magenkrämpfe & Blähungen', 'Schlafprobleme & Nervosität', 'Wunden & Hautentzündungen', 'Menstruationsbeschwerden', 'Erkältung & Nasennebenhöhlen'],
+    caution: 'Bei Korbblütler-Allergie (Ambrosia) vorsichtig sein.'
+  },
+  {
+    id: 2, name: 'Baldrian', latin: 'Valeriana officinalis',
+    emoji: '💜', gradientFrom: '#e8d5f5', gradientTo: '#b088cc',
+    badge: 'Schlafkraut', badgeColor: '#7c3f9e',
+    categories: ['beruhigung'],
+    tags: ['Schlaffördernd', 'Angstlösend', 'Krampflösend'],
+    desc: 'Der Baldrian ist die bekannteste Schlafpflanze Europas. Seine Wurzeln enthalten Valerensäure, die beruhigend auf das Nervensystem wirkt.',
+    season: '🌸 Blütezeit: Juni – August | Wurzel: Herbst ernten',
+    harvest: 'Wurzeln im Herbst ausgraben, waschen und trocknen (riecht stark!)',
+    recipes: [
+      { title: '🍵 Baldriantee', steps: ['1–2 TL getrocknete Wurzel (zerkleinert) in Tasse.', '150 ml kochendes Wasser darübergießen.', '10–15 Min. abgedeckt ziehen lassen.', 'Abseihen, 30–60 Min. vor dem Schlafen trinken.', 'Mit Honig oder Pfefferminze kombinieren.'] },
+      { title: '🛁 Baldrian-Badezusatz', steps: ['100 g Wurzel mit 1 Liter Wasser aufkochen.', '15 Min. köcheln, abseihen.', 'Zum Badewasser (35–38 °C) geben.', '20 Min. entspannt im Bad liegen.', 'Direkt danach ins Bett gehen.'] },
+      { title: '🫙 Baldriantinktur', steps: ['Wurzel in sauberes Glas geben.', 'Mit 40%-igem Korn oder Wodka bedecken.', '4–6 Wochen dunkel, täglich schütteln.', 'Abseihen, in Dunkelflasche füllen.', '20–30 Tropfen in Wasser vor dem Schlafen.'] }
+    ],
+    uses: ['Einschlafprobleme', 'Nervöse Unruhe & Angst', 'Stressbedingte Verspannungen', 'Nervöse Magenbeschwerden'],
+    caution: '⚠️ Nicht mit anderen Schlafmitteln kombinieren. Nicht für Kinder unter 6 Jahren.'
+  },
+  {
+    id: 3, name: 'Johanniskraut', latin: 'Hypericum perforatum',
+    emoji: '☀️', gradientFrom: '#fff9c4', gradientTo: '#f9a825',
+    badge: 'Sonnenkraut', badgeColor: '#f57f17',
+    categories: ['beruhigung', 'wunden'],
+    tags: ['Antidepressiv', 'Wundheilend', 'Stimmungsaufhellend'],
+    desc: 'Johanniskraut blüht zur Sonnenwende. Hypericin und Hyperforin heben die Stimmung und wirken antidepressiv sowie entzündungshemmend.',
+    season: '🌞 Blütezeit: Juni – August (um Johanni herum)',
+    harvest: 'Blüten und Blätter zur Blütezeit ernten. Beim Zerreiben roter Saft = gut!',
+    recipes: [
+      { title: '🌻 Rotöl (Johanniskrautöl)', steps: ['Frische Blüten in Glas füllen.', 'Mit Olivenöl bedecken – es verfärbt sich rot!', '4–6 Wochen in der Sonne lassen.', 'Das Öl wird leuchtend rot durch Hypericin.', 'Auf Wunden, Prellungen oder verspannte Muskeln auftragen.'] },
+      { title: '🍵 Johanniskrauttee', steps: ['2 TL getrocknetes Kraut in Tasse.', '200 ml heißes Wasser (nicht kochen!).', '10 Min. ziehen lassen.', '3 Tassen täglich, mindestens 6 Wochen.', 'Wirkung setzt nach 2–4 Wochen ein.'] },
+      { title: '🫙 Tinktur', steps: ['Frische Blüten in Glas (locker).', 'Mit Weingeist (60–70 %) bedecken.', '4 Wochen dunkel, täglich schütteln.', 'Abseihen, dunkel aufbewahren.', '20–30 Tropfen täglich in Wasser.'] }
+    ],
+    uses: ['Leichte bis mittelschwere Depressionen', 'Saisonale Stimmungstiefs', 'Wunden, Prellungen, Muskelschmerzen', 'Nervenschmerzen'],
+    caution: '⚠️ WICHTIG: Lichtempfindlichkeit! Wechselwirkungen mit vielen Medikamenten (u.a. Pille, Antidepressiva)! Arzt fragen.'
+  },
+  {
+    id: 4, name: 'Schafgarbe', latin: 'Achillea millefolium',
+    emoji: '🌾', gradientFrom: '#e8f5e9', gradientTo: '#66bb6a',
+    badge: 'Wundheilerin', badgeColor: '#2e7d32',
+    categories: ['wunden', 'verdauung'],
+    tags: ['Wundheilend', 'Blutstillend', 'Verdauungsfördernd'],
+    desc: 'Schon Achill behandelte seine Wunden mit Schafgarbe – daher der Lateinname. Sie wirkt blutstillend, entzündungshemmend und verdauungsfördernd.',
+    season: '🌿 Blütezeit: Juni – Oktober',
+    harvest: 'Blüten und Blätter bei trockenem Wetter ernten, im Schatten trocknen.',
+    recipes: [
+      { title: '🩹 Wundauflage', steps: ['2 TL Schafgarbe mit 250 ml heißem Wasser übergießen.', '10 Min. ziehen, abkühlen.', 'Mit sauberem Tuch als Auflage verwenden.', 'Kühlt, reinigt und hilft beim Blutstillen.', '2–3x täglich anwenden.'] },
+      { title: '🍵 Schafgarbentee', steps: ['1–2 TL Kraut mit 200 ml kochendem Wasser.', '5–7 Min. ziehen lassen.', 'Abseihen, langsam trinken.', '3 Tassen täglich vor/nach Mahlzeiten.', 'Hilft bei krampfartigen Bauchschmerzen.'] },
+      { title: '🛁 Sitzbad', steps: ['50 g Schafgarbe mit 2 Litern Wasser aufkochen.', '10 Min. köcheln, 15 Min. ziehen.', 'Abseihen, in Sitzbadwanne geben.', '15–20 Min. sitzen (ca. 38 °C).', 'Hilft bei Menstruationsbeschwerden und Hämorrhoiden.'] }
+    ],
+    uses: ['Kleine Wunden & Blutungen', 'Regelschmerzen & PMS', 'Verdauungsprobleme & Blähungen', 'Hämorrhoiden'],
+    caution: 'Korbblütler-Allergie möglich. Bei Schwangerschaft nicht in Großmengen.'
+  },
+  {
+    id: 5, name: 'Brennnessel', latin: 'Urtica dioica',
+    emoji: '🌿', gradientFrom: '#c8e6c9', gradientTo: '#388e3c',
+    badge: 'Kraft-Kraut', badgeColor: '#1b5e20',
+    categories: ['verdauung', 'schmerz'],
+    tags: ['Entgiftend', 'Mineralreich', 'Harntreibend'],
+    desc: 'Die Brennnessel ist Powerfood und Heilmittel zugleich. Reich an Eisen, Calcium, Magnesium und Vitaminen. Harntreibend, entgiftend und kräftigend.',
+    season: '🌱 Ernte: März – Oktober (junge Triebe im Frühjahr am besten)',
+    harvest: 'Mit Handschuhen junge Blätter ernten. Beim Kochen/Trocknen verliert sie den Brenneffekt.',
+    recipes: [
+      { title: '🍵 Brennnesseltee (Frühjahrskur)', steps: ['2–3 TL getrocknete Blätter in Tasse.', '250 ml kochendes Wasser darübergießen.', '8–10 Min. ziehen lassen.', '3 Tassen täglich.', '4-Wochen-Kur zur Entgiftung im Frühling.'] },
+      { title: '🥗 Brennnessel-Spinat', steps: ['Junge Blätter waschen (Handschuhe!).', 'In Salzwasser blanchieren – Brennwirkung verschwindet.', 'Abseihen, grob hacken.', 'Mit Zwiebeln und Knoblauch anschwitzen.', 'Wie Spinat zubereiten: mit Sahne oder Zitrone.'] },
+      { title: '💊 Gelenk-Einreibung', steps: ['Frische Blätter in Glas geben.', 'Mit Olivenöl bedecken, 3–4 Wochen ziehen.', 'Abseihen (Handschuhe tragen!).', 'Schmerzende Gelenke einreiben.', 'Alt: Frische Blätter direkt auf Gelenke klopfen.'] }
+    ],
+    uses: ['Frühjahrserschöpfung & Eisenmangel', 'Harnwegsinfekte (viel trinken!)', 'Rheumatische Gelenkschmerzen', 'Bluthochdruck (mild)'],
+    caution: 'Bei Nierenproblemen nicht ohne Rücksprache. Immer viel Wasser trinken!'
+  },
+  {
+    id: 6, name: 'Pfefferminze', latin: 'Mentha × piperita',
+    emoji: '🌱', gradientFrom: '#b2ebf2', gradientTo: '#00acc1',
+    badge: 'Frisch & Kühlend', badgeColor: '#006064',
+    categories: ['verdauung', 'schmerz', 'erkaeltung'],
+    tags: ['Kühlend', 'Krampflösend', 'Antibakteriell'],
+    desc: 'Pfefferminze enthält Menthol: kühlend, schmerzlindernd, verdauungsfördernd und antimikrobiell. Eine der vielseitigsten Heilpflanzen überhaupt.',
+    season: '🌿 Ernte: Mai – September, vor der Blüte am stärksten',
+    harvest: 'Triebspitzen ernten, frisch oder schnell trocknen.',
+    recipes: [
+      { title: '🍵 Pfefferminztee', steps: ['1 EL frische oder 1 TL getrocknete Blätter.', '200 ml kochendes Wasser darübergießen.', 'Nur 5 Min. ziehen (zu lang = bitter!).', 'Abseihen, bei Übelkeit oder nach dem Essen.', 'Auch als Erkältungstee geeignet.'] },
+      { title: '💆 Kopfschmerz-Einreibung', steps: ['2–3 Tropfen Pfefferminzöl auf Finger.', 'Mit Mandelöl 1:10 verdünnen.', 'Sanft in Schläfen und Stirn einmassieren.', 'Augen vermeiden! Wirkt kühlend.', 'Kann Paracetamol bei Spannungskopfschmerz ersetzen.'] },
+      { title: '🌬️ Erkältungs-Inhalation', steps: ['3–5 Tropfen Pfefferminzöl in heißes Wasser.', 'Alternativ frische Blätter verwenden.', 'Handtuch über Kopf, 10 Min. inhalieren.', 'Befreit Atemwege und löst Schleim.', '2–3x täglich bei Erkältung.'] }
+    ],
+    uses: ['Verdauungsprobleme & Blähungen', 'Übelkeit & Reisekrankheit', 'Spannungskopfschmerzen', 'Erkältung & verstopfte Nase'],
+    caution: '⚠️ Pfefferminzöl NICHT bei Kindern unter 2 Jahren im Gesicht anwenden! Bei Gallensteinen vorsichtig.'
+  },
+  {
+    id: 7, name: 'Spitzwegerich', latin: 'Plantago lanceolata',
+    emoji: '🌿', gradientFrom: '#dcedc8', gradientTo: '#8bc34a',
+    badge: 'Hustenkraut', badgeColor: '#33691e',
+    categories: ['erkaeltung', 'wunden'],
+    tags: ['Hustenstillend', 'Reizlindernd', 'Antibakteriell'],
+    desc: 'Der unscheinbare Spitzwegerich am Wegesrand ist ein unterschätztes Heilkraut. Aucubin und Schleimstoffe wirken hustenlindernd und wundheilend.',
+    season: '🌿 Ernte: April – Oktober',
+    harvest: 'Junge Blätter vor der Blüte ernten. Überall an Wegen zu finden.',
+    recipes: [
+      { title: '🍯 Hustensaft (Hausmittel)', steps: ['Frische Blätter waschen und kleinschneiden.', 'Lagenweise mit Rohrzucker schichten.', 'Oben mit Zucker abschließen.', 'Mit Tuch abdecken, 2–3 Tage bei Zimmertemp.', '1–3 EL täglich bei Husten.'] },
+      { title: '🍵 Spitzwegerichtee', steps: ['2 TL getrocknete Blätter in Tasse.', '200 ml kochendes Wasser.', '10 Min. ziehen lassen.', 'Abseihen, mit Honig süßen.', '3–4 Tassen täglich bei Erkältung.'] },
+      { title: '🩹 Frischblatt-Notpflaster', steps: ['Frisches Blatt pflücken.', 'Zwischen Fingern zerreiben bis Saft austritt.', 'Auf Insektenstiche oder Wunden legen.', 'Mit weiterem Blatt fixieren.', 'Wirkt sofort kühlend und juckreizlindernd.'] }
+    ],
+    uses: ['Reizhusten & Bronchitis', 'Halsschmerzen & Heiserkeit', 'Insektenstiche & Wunden', 'Hautentzündungen'],
+    caution: 'Sehr gut verträglich. Bei anhaltenden Beschwerden Arzt aufsuchen.'
+  },
+  {
+    id: 8, name: 'Holunder', latin: 'Sambucus nigra',
+    emoji: '🫐', gradientFrom: '#e1bee7', gradientTo: '#8e24aa',
+    badge: 'Erkältungsschutz', badgeColor: '#4a148c',
+    categories: ['erkaeltung'],
+    tags: ['Antiviral', 'Immunstärkend', 'Fiebersenkend'],
+    desc: 'Der Holunderbusch ist ein echter Alleskönner: Blüten und Beeren stärken das Immunsystem, wirken antiviral und senken Fieber.',
+    season: '🌸 Blüten: Mai–Juni | 🫐 Beeren: August–September',
+    harvest: 'Blütendolden trocken ernten. Beeren NUR gekocht verwenden!',
+    recipes: [
+      { title: '🍹 Holunderblütensirup', steps: ['20 Blütendolden in Schüssel legen.', '1 L Wasser mit 1 kg Zucker und 2 Zitronen aufkochen.', 'Heiß über Blüten gießen, 3 Tage ziehen.', 'Abseihen, in Flaschen füllen.', '2–3 EL in Wasser/Tee bei Erkältung.'] },
+      { title: '🫐 Erkältungssirup (Beeren)', steps: ['500 g Beeren (entstielt!) mit 500 ml Wasser aufkochen.', '15 Min. köcheln, Beeren zerdrücken.', 'Abseihen, Saft in Topf.', '300 g Zucker + Zimt + Nelken zugeben.', 'Einkochen, heiß abfüllen. 1 EL täglich.'] },
+      { title: '🌬️ Holunderblütentee', steps: ['2 TL Blüten mit 200 ml kochendem Wasser.', '10 Min. ziehen lassen.', 'Heiß trinken und warm einpacken.', 'Fördert das Schwitzen, senkt Fieber.', '3–4 Tassen täglich bei Erkältung.'] }
+    ],
+    uses: ['Erkältung & Grippe', 'Fieber senken', 'Immunstärkung im Herbst', 'Halsschmerzen'],
+    caution: '⚠️ Rohe Holunderbeeren NIEMALS essen – nur gekocht! Blüten sind roh essbar.'
+  },
+  {
+    id: 9, name: 'Melisse', latin: 'Melissa officinalis',
+    emoji: '💚', gradientFrom: '#c8e6c9', gradientTo: '#43a047',
+    badge: 'Herzenskraut', badgeColor: '#1b5e20',
+    categories: ['beruhigung', 'verdauung'],
+    tags: ['Antiviral', 'Beruhigend', 'Krampflösend'],
+    desc: 'Die Zitronenmelisse duftet herrlich und beruhigt Nerven und Magen. Paracelsus nannte sie "das beste Kraut für das Herz".',
+    season: '🌿 Ernte: Mai – September, morgens nach dem Tau',
+    harvest: 'Junge Blätter und Triebspitzen ernten. Frisch am aromatischsten.',
+    recipes: [
+      { title: '🍵 Melissentee', steps: ['1–2 EL frische oder 1 TL getrocknete Blätter.', '200 ml heißes Wasser (nicht kochen!).', '5–8 Min. ziehen lassen.', 'Abseihen, pur oder mit Honig.', 'Abends trinken für besseren Schlaf.'] },
+      { title: '🫧 Kaltauszug (Lippenherpes)', steps: ['Frische Blätter in Glas.', 'Mit kaltem Wasser bedecken, 8 Stunden ziehen.', 'Abseihen.', 'Als Kompresse bei Lippenherpes mehrmals täglich.', 'Oder Melissenöl aus Apotheke.'] },
+      { title: '🫙 Melissengeist', steps: ['Blätter, Zitronenschale, Muskat, Nelken in Glas.', 'Mit 40%-igem Korn auffüllen.', '4 Wochen dunkel ziehen lassen.', 'Abseihen.', '20–30 Tropfen bei Magenkrämpfen oder Nervosität.'] }
+    ],
+    uses: ['Nervöse Unruhe & Stress', 'Einschlafprobleme', 'Nervöser Magen & Blähungen', 'Lippenherpes', 'Herzrasen bei Nervosität'],
+    caution: 'Schilddrüsenunterfunktion: Wechselwirkung möglich. Ansonsten sehr gut verträglich.'
+  },
+  {
+    id: 10, name: 'Thymian', latin: 'Thymus vulgaris',
+    emoji: '🌿', gradientFrom: '#f8bbd0', gradientTo: '#e91e63',
+    badge: 'Bronchialkraut', badgeColor: '#880e4f',
+    categories: ['erkaeltung', 'schmerz'],
+    tags: ['Antibakteriell', 'Schleimlösend', 'Antispasmodisch'],
+    desc: 'Thymian ist ein kraftvolles Bronchialheilmittel. Thymol wirkt stark antibakteriell und schleimlösend – klinisch belegt bei Bronchitis und Reizhusten.',
+    season: '🌿 Ernte: Mai – Oktober, kurz vor der Blüte',
+    harvest: 'Triebspitzen ernten. Intensiver Geruch = gute Qualität.',
+    recipes: [
+      { title: '🍵 Thymiantee', steps: ['1 EL frischer oder 1 TL getrockneter Thymian.', '200 ml kochendes Wasser.', '10 Min. abgedeckt ziehen lassen.', 'Abseihen, mit Honig süßen.', '4–5 Tassen täglich bei Bronchitis.'] },
+      { title: '🫙 Thymianhonig', steps: ['Getrockneten Thymian in Glas geben.', 'Mit flüssigem Honig bedecken.', '2 Wochen ziehen, täglich rühren.', 'Abseihen oder so lassen.', '1 TL 3–4x täglich bei Halsschmerzen.'] },
+      { title: '🧴 Brust-Einreibung', steps: ['4 EL Olivenöl sanft erwärmen.', '2 TL Thymian dazugeben.', '20 Min. auf kleiner Flamme ziehen.', 'Abseihen und abkühlen.', 'Brust und Rücken einreiben, warm einpacken.'] }
+    ],
+    uses: ['Bronchitis & Husten', 'Halsschmerzen & Heiserkeit', 'Keuchhusten bei Kindern', 'Mundgeruch (Tee gurgeln)'],
+    caution: 'In normalen Mengen sehr sicher. Große Mengen ätherisches Öl meiden.'
+  },
+  {
+    id: 11, name: 'Arnika', latin: 'Arnica montana',
+    emoji: '🌻', gradientFrom: '#ffecb3', gradientTo: '#ff8f00',
+    badge: 'Berg-Apotheke', badgeColor: '#e65100',
+    categories: ['wunden', 'schmerz'],
+    tags: ['Entzündungshemmend', 'Schmerzlindernd', 'Wundheilend'],
+    desc: 'Arnika ist die Königin der Wundkräuter. Helenalin hemmt Entzündungen und lindert Schmerzen bei Prellungen, Zerrungen und Blutergüssen.',
+    season: '🌸 Blütezeit: Juni – August (Gebirge)',
+    harvest: 'Arnica montana ist geschützt! Nur Garten-Arnika ernten oder kaufen.',
+    recipes: [
+      { title: '🧴 Arnikatinktur', steps: ['Fertige Tinktur aus Apotheke verwenden ODER:', 'Blüten in Glas, mit 70%-igem Alkohol bedecken.', '3 Wochen dunkel, täglich schütteln.', 'Abseihen.', '1:10 mit Wasser, als Umschlag auftragen.'] },
+      { title: '💊 Akut-Umschlag', steps: ['5–10 Tropfen Tinktur in 200 ml kaltes Wasser.', 'Tuch tränken.', 'Auf verletzte Stelle legen (nicht auf offene Wunden!).', '20–30 Min. einwirken.', 'Mehrmals täglich wiederholen.'] },
+      { title: '🫙 Arnikacreme', steps: ['30 ml Tinktur mit 60 g Sheabutter mischen.', '10 Tropfen Lavendelöl zugeben.', 'Gut verrühren, in Tiegel abfüllen.', 'Kühl lagern (1–2 Monate haltbar).', 'Täglich auf schmerzende Stellen.'] }
+    ],
+    uses: ['Prellungen & Blutergüsse', 'Zerrungen & Verstauchungen', 'Muskelkater', 'Gelenkschmerzen (äußerlich)'],
+    caution: '⚠️ NUR ÄUSSERLICH! Innerlich giftig! Nicht auf offene Wunden. Korbblütler-Allergie möglich.'
+  },
+  {
+    id: 12, name: 'Ringelblume', latin: 'Calendula officinalis',
+    emoji: '🟠', gradientFrom: '#ffe0b2', gradientTo: '#ff6d00',
+    badge: 'Hautpflege', badgeColor: '#bf360c',
+    categories: ['wunden'],
+    tags: ['Wundheilend', 'Antifungal', 'Entzündungshemmend'],
+    desc: 'Die Ringelblume (Calendula) ist das Heilkraut für die Haut. Extrakte regenerieren Haut, hemmen Entzündungen und wirken gegen Pilze.',
+    season: '🌸 Blütezeit: Juni – Oktober (blüht immer nach!)',
+    harvest: 'Blütenköpfe regelmäßig ernten – je mehr man pflückt, desto mehr blüht nach.',
+    recipes: [
+      { title: '🫙 Calendula-Öl', steps: ['Frische Blüten 1–2 Tage anwelken lassen.', 'In Glas füllen, mit Olivenöl bedecken.', '4–6 Wochen in der Sonne, täglich schütteln.', 'Abseihen.', 'Direkt auf Wunden, Narben oder trockene Haut.'] },
+      { title: '🧴 Calendula-Creme', steps: ['50 ml Calendulaöl + 10 g Bienenwachs im Wasserbad.', 'Vom Herd, rühren bis abgekühlt.', '5 Tropfen Lavendelöl zugeben.', 'In Tiegel abfüllen.', 'Für rissige Haut, Wunden, Windeldermatitis.'] },
+      { title: '🍵 Calendulatee', steps: ['1–2 TL Blüten in Tasse.', '200 ml kochendes Wasser.', '10 Min. ziehen lassen.', 'Abseihen.', '2 Tassen täglich bei Magenproblemen.'] }
+    ],
+    uses: ['Wunden, Schnitte, Schürfwunden', 'Rissige & trockene Haut', 'Verbrennungen (Grad 1)', 'Pilzinfektionen', 'Windeldermatitis bei Babys'],
+    caution: 'Korbblütler-Allergie beachten. Innerlich sehr verträglich. Äußerlich babysicher.'
+  }
+];
+
+let activeFilter = 'all';
+
+function renderCards(data) {
+  const grid = document.getElementById('grid');
+  if (data.length === 0) {
+    grid.innerHTML = '<div class="no-results"><span>🌵</span>Keine Kräuter gefunden.<br>Versuche einen anderen Suchbegriff.</div>';
+    return;
+  }
+  grid.innerHTML = data.map(h => `
+    <div class="card" onclick="openModal(${h.id})">
+      <div class="card-image" style="background:linear-gradient(135deg,${h.gradientFrom},${h.gradientTo})">
+        <span>${h.emoji}</span>
+        <span class="card-badge" style="color:${h.badgeColor}">${h.badge}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-latin">${h.latin}</div>
+        <div class="card-title">${h.name}</div>
+        <div class="card-tags">${h.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <div class="card-desc">${h.desc}</div>
+        <hr class="card-divider">
+        <div class="card-section-title">✦ Hauptrezept</div>
+        <div class="card-recipe"><strong>${h.recipes[0].title}</strong><br><small>${h.recipes[0].steps[0]}</small></div>
+        <hr class="card-divider">
+        <div class="card-section-title">✦ Anwendungsgebiete</div>
+        <div class="card-uses">${h.uses.slice(0,3).map(u=>`<div class="use-item">${u}</div>`).join('')}</div>
+        <div class="card-season">${h.season}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = herbs;
+  if (activeFilter !== 'all') filtered = filtered.filter(h=>h.categories.includes(activeFilter));
+  if (q) filtered = filtered.filter(h=>
+    h.name.toLowerCase().includes(q) ||
+    h.latin.toLowerCase().includes(q) ||
+    h.tags.some(t=>t.toLowerCase().includes(q)) ||
+    h.desc.toLowerCase().includes(q) ||
+    h.uses.some(u=>u.toLowerCase().includes(q))
+  );
+  renderCards(filtered);
+}
+
+function setFilter(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  filterCards();
+}
+
+function openModal(id) {
+  const h = herbs.find(x=>x.id===id);
+  if (!h) return;
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-header">
+      <div class="modal-emoji">${h.emoji}</div>
+      <div style="flex:1">
+        <div class="modal-latin">${h.latin}</div>
+        <div class="modal-title">${h.name}</div>
+        <div class="card-tags">${h.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.95rem;line-height:1.7;color:var(--text-mid)">${h.desc}</p>
+      <div class="modal-section">
+        <h3>🌿 Ernte &amp; Saison</h3>
+        <p style="font-size:.9rem;line-height:1.7">${h.season}</p>
+        <p style="font-size:.9rem;line-height:1.7;margin-top:6px">${h.harvest}</p>
+      </div>
+      <div class="modal-section">
+        <h3>📋 Rezepte &amp; Zubereitung</h3>
+        ${h.recipes.map(r=>`
+          <div class="modal-recipe-box">
+            <h4>${r.title}</h4>
+            <ol>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+          </div>
+        `).join('')}
+      </div>
+      <div class="modal-section">
+        <h3>✦ Anwendungsgebiete</h3>
+        <div class="card-uses">${h.uses.map(u=>`<div class="use-item">${u}</div>`).join('')}</div>
+      </div>
+      <div class="modal-caution">⚠️ <strong>Hinweis:</strong> ${h.caution}</div>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target===document.getElementById('modalOverlay'))
+    document.getElementById('modalOverlay').classList.remove('open');
+}
+
+document.addEventListener('keydown', e=>{
+  if (e.key==='Escape') document.getElementById('modalOverlay').classList.remove('open');
+});
+
+renderCards(herbs);
+</script>
+</body>
+</html>
